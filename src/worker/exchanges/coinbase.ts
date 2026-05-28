@@ -1,5 +1,5 @@
 import Exchange from '../exchange'
-const INTX_PAIR_REGEX = /-INTX$/
+import { sleep } from '../helpers/utils'
 
 export default class COINBASE extends Exchange {
   id = 'COINBASE'
@@ -23,6 +23,11 @@ export default class COINBASE extends Exchange {
     if (spotResponse && spotResponse.products && spotResponse.products.length) {
       for (const product of spotResponse.products) {
         if (product.status !== 'online') {
+          continue
+        }
+
+        if (product.alias) {
+          // Skip alias-only products like LTC-USDC
           continue
         }
 
@@ -59,6 +64,9 @@ export default class COINBASE extends Exchange {
       })
     )
 
+    // this websocket api have a limit of about 10 messages per second.
+    await sleep(100 * this.apis.length)
+
     return true
   }
 
@@ -81,6 +89,9 @@ export default class COINBASE extends Exchange {
         }
       })
     )
+
+    // this websocket api have a limit of about 10 messages per second.
+    await sleep(100 * this.apis.length)
 
     return true
   }

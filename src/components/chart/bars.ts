@@ -132,11 +132,10 @@ export function mergeBarsWithActiveBars(bars: Bar[], renderer: Renderer) {
           cachedBar.zratios = activeBar.zratios
           cachedBar.zasks = activeBar.zasks
           cachedBar.zbids = activeBar.zbids
-          cachedBar.zupdates = activeBar.zupdates
+          cachedBar.zupdates += activeBar.zupdates
           cachedBar.zalert = activeBar.zalert
           activeBars.splice(i, 1)
           i--
-
           break
         }
       }

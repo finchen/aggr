@@ -1239,19 +1239,18 @@ export default class Chart {
         this.activeRenderer.sources[identifier].zlevels = trade.zlevels
       }
       if (trade.zratios) {
-          this.activeRenderer.sources[identifier].zratios = trade.zratios
+        this.activeRenderer.sources[identifier].zratios = trade.zratios
       }
       if (trade.zasks) {
-          this.activeRenderer.sources[identifier].zasks = trade.zasks
+        this.activeRenderer.sources[identifier].zasks = trade.zasks
       }
       if (trade.zbids) {
-          this.activeRenderer.sources[identifier].zbids = trade.zbids
+        this.activeRenderer.sources[identifier].zbids = trade.zbids
       }
-      if (trade.zupdates) {
-          this.activeRenderer.sources[identifier].zupdates += trade.zupdates
-      }
+      this.activeRenderer.sources[identifier].zupdates += trade.zupdates || 0
+
       if (trade.zalert) {
-          this.activeRenderer.sources[identifier].zalert = trade.zalert
+        this.activeRenderer.sources[identifier].zalert = trade.zalert
       }
 
       this.activeRenderer.sources[identifier]['c' + trade.side] += trade.count
@@ -2529,36 +2528,37 @@ export default class Chart {
       )
       .then(results => {
         const obMarkets = store.state.panes.panes[this.paneId].markets.filter(
-            m => m.indexOf('ORDERBOOK') !== -1
+          m => m.indexOf('ORDERBOOK') !== -1
         )
 
-        if (
-            obMarkets.length === 0
-        ) {
-            return results
+        if (obMarkets.length === 0) {
+          return results
         }
         return historicalService
-            .fetchOrderbook(
-                rangeToFetch.from * 1000,
-                rangeToFetch.to * 1000,
-                timeframe,
-                obMarkets
-            )
-            .then(results2 => {
-                for (const market in results2.initialPrices) {
-                    results.initialPrices[market] = results2.initialPrices[market]
-                }   
-                (results as any).markets  = [...(results as any).markets , ...(results2 as any).markets ]
-                const newResults = [...results.data, ...results2.data]
-                newResults.sort((a, b) => a.time - b.time)
-                results.data = newResults
-                return results
-            })
-            .catch(err => {
-                console.error(err)
-                return results
-            })
-    })
+          .fetchOrderbook(
+            rangeToFetch.from * 1000,
+            rangeToFetch.to * 1000,
+            timeframe,
+            obMarkets
+          )
+          .then(results2 => {
+            for (const market in results2.initialPrices) {
+              results.initialPrices[market] = results2.initialPrices[market]
+            }
+            (results as any).markets = [
+              ...(results as any).markets,
+              ...(results2 as any).markets
+            ]
+            const newResults = [...results.data, ...results2.data]
+            newResults.sort((a, b) => a.time - b.time)
+            results.data = newResults
+            return results
+          })
+          .catch(err => {
+            console.error(err)
+            return results
+          })
+      })
       .then(results => this.onHistorical(results))
       .catch(err => {
         console.error(err)

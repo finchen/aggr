@@ -1,19 +1,22 @@
 import Exchange from '../exchange'
 
-const isDev = false;
-const API_PORT = isDev ? 3001 : 3000;
-const WS_PORT = isDev ? 3013 : 3012;
+const isDev = false
+const API_PORT = isDev ? 3084 : 3083
+const WS_PORT = isDev ? 3086 : 3085
 
-export const ORDERBOOK_API_URL = import.meta.env.VITE_APP_PROXY_URL + `http://localhost:${API_PORT}/api/orderbook`
+export const ORDERBOOK_API_URL =
+  import.meta.env.VITE_APP_PROXY_URL +
+  `http://localhost:${API_PORT}/api/orderbook`
 
 export default class ORDERBOOK extends Exchange {
   id = 'ORDERBOOK'
 
   protected endpoints = {
-    PRODUCTS: [import.meta.env.VITE_APP_PROXY_URL + `http://localhost:${API_PORT}/api/orderbook/products`]
+    PRODUCTS: [
+      import.meta.env.VITE_APP_PROXY_URL +
+        `http://localhost:${API_PORT}/api/orderbook/products`
+    ]
   }
-
-
 
   async getUrl() {
     return `ws://localhost:${WS_PORT}`
@@ -92,7 +95,7 @@ export default class ORDERBOOK extends Exchange {
       zratios: trade.zratios ? trade.zratios : undefined,
       zbids: trade.zbids ? trade.zbids : undefined,
       zasks: trade.zasks ? trade.zasks : undefined,
-      zupdates: trade.zupdates ? trade.zupdates : undefined,
+      zupdates: trade.zupdates || 0,
       zalert: trade.zalert ? trade.zalert : []
     }
   }
